@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'description', 'is_active'])]
+#[Fillable(['name', 'description', 'is_active', 'is_vip', 'hourly_rate', 'hall_id'])]
 class Computer extends Model
 {
     public function bookings(): HasMany
@@ -16,8 +16,18 @@ class Computer extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function hall(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Hall::class);
+    }
+
+    public function repairReports(): HasMany
+    {
+        return $this->hasMany(RepairReport::class);
+    }
+
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_active' => 'boolean', 'is_vip' => 'boolean', 'hourly_rate' => 'integer'];
     }
 }

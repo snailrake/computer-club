@@ -18,11 +18,11 @@ class AuthenticationTest extends TestCase
         $this->get('/computers')->assertOk()->assertSee('Компьютерный клуб');
         $this->get('/bookings')->assertRedirect('/login');
         $this->get('/login')->assertOk()->assertSee('Email')->assertSee('Пароль');
-        $this->get('/register')->assertNotFound();
-        $this->post('/register', [])->assertNotFound();
+        $this->get('/register')->assertOk()->assertSee('Зарегистрироваться');
+        $this->postJson('/register', [])->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'password']);
     }
 
-    public function test_both_roles_can_log_in_and_log_out(): void
+    public function test_all_roles_can_log_in_and_log_out(): void
     {
         foreach (UserRole::cases() as $role) {
             $user = User::factory()->create(['role' => $role]);

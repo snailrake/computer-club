@@ -10,6 +10,6 @@
             <label for="password">Пароль</label>
             <input id="password" name="password" type="password" autocomplete="current-password" required>
         </div>
-        <button type="submit">Войти</button>
+        <button type="submit">Войти</button><p class="muted">Нет аккаунта? <a href="{{ route('register') }}">Зарегистрироваться</a></p>
     </form>
 </x-layout>

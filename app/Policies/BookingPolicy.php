@@ -11,16 +11,16 @@ class BookingPolicy
 {
     public function view(User $user, Booking $booking): bool
     {
-        return $user->isAdmin() || $booking->user_id === $user->id;
+        return $user->isStaff() || $booking->user_id === $user->id;
     }
 
     public function update(User $user, Booking $booking): bool
     {
-        return $this->view($user, $booking);
+        return $user->isAdmin() || $booking->user_id === $user->id;
     }
 
     public function delete(User $user, Booking $booking): bool
     {
-        return $this->view($user, $booking);
+        return $user->isAdmin() || $booking->user_id === $user->id;
     }
 }

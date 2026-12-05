@@ -18,6 +18,7 @@ return [
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             'journal_mode' => null,
+            'busy_timeout' => 5000,
             'synchronous' => null,
         ],
 

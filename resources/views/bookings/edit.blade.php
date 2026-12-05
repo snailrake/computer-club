@@ -1,8 +1,8 @@
 <x-layout title="Изменить бронь">
     <h1>Изменить бронирование #{{ $booking->id }}</h1>
-    @if ($computers->isEmpty())
+    @if ($computers->isEmpty() && $halls->isEmpty())
         <div class="panel">
-            <h2>Нет компьютеров для переноса</h2>
+            <h2>Нет компьютеров для переноса или доступных залов</h2>
             <p>Существующая бронь сохранена.</p>
             <a href="{{ route('bookings.show', $booking) }}">К бронированию</a>
         </div>

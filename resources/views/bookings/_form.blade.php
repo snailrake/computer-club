@@ -1,29 +1,32 @@
 @php
     $minimumTime = now(config('app.club_timezone'))->addMinute()->startOfMinute()->format(App\Models\Booking::INPUT_DATE_FORMAT);
 @endphp
+@php($selected = old('resource', $selectedHallId ? 'hall:'.$selectedHallId : ($selectedComputerId ? 'computer:'.$selectedComputerId : '')))
 <div class="field">
-    <label for="computer_id">Компьютер</label>
-    <select id="computer_id" name="computer_id" required>
-        <option value="">Выберите компьютер</option>
-        @foreach ($computers as $computer)
-            <option value="{{ $computer->id }}" @selected((string) old('computer_id', $selectedComputerId) === (string) $computer->id)>{{ $computer->name }}</option>
+    <label for="resource">Услуга</label>
+    <select id="resource" name="resource" required>
+        <option value="">Выберите ПК или зал</option>
+        @foreach([['Компьютеры', $computers, 'computer'], ['Залы', $halls, 'hall']] as [$label, $items, $type])
+            <optgroup label="{{ $label }}">
+                @foreach($items as $item)
+                    <option value="{{ $type }}:{{ $item->id }}" @selected($selected === $type.':'.$item->id)>{{ $item->name }} · {{ $item->is_vip ? 'VIP' : 'Стандарт' }} · {{ $item->hourly_rate }} ₽/час</option>
+                @endforeach
+            </optgroup>
         @endforeach
     </select>
 </div>
-@if ($booking->exists && ! $booking->computer->is_active)
-    <p class="muted">Текущий компьютер отключён. Выберите другой компьютер.</p>
-@endif
+<p class="notice">После отправки заявка ожидает подтверждения менеджера. При изменении брони потребуется повторное подтверждение.</p>
 <div class="field-row">
     <div class="field">
         <label for="starts_at">Начало</label>
         <input id="starts_at" name="starts_at" type="datetime-local" min="{{ $minimumTime }}" required
-               value="{{ old('starts_at', $booking->exists ? $booking->startsAtInClubTime()->format(App\Models\Booking::INPUT_DATE_FORMAT) : null) }}"
+               value="{{ old('starts_at', $booking->exists ? $booking->startsAtInClubTime()->format(App\Models\Booking::INPUT_DATE_FORMAT) : $prefillStart) }}"
                aria-describedby="time-hint">
     </div>
     <div class="field">
         <label for="ends_at">Окончание</label>
         <input id="ends_at" name="ends_at" type="datetime-local" min="{{ $minimumTime }}" required
-               value="{{ old('ends_at', $booking->exists ? $booking->endsAtInClubTime()->format(App\Models\Booking::INPUT_DATE_FORMAT) : null) }}"
+               value="{{ old('ends_at', $booking->exists ? $booking->endsAtInClubTime()->format(App\Models\Booking::INPUT_DATE_FORMAT) : $prefillEnd) }}"
                aria-describedby="time-hint">
     </div>
 </div>

@@ -12,21 +12,25 @@
             <div class="header-inner">
                 <a class="brand" href="{{ route('computers.index') }}">Компьютерный клуб</a>
                 <nav aria-label="Основная навигация">
-                    <a href="{{ route('computers.index') }}">Компьютеры</a>
+                    <a class="{{ request()->routeIs('computers.*', 'halls.*') ? 'active' : '' }}" href="{{ route('computers.index') }}">Каталог</a>
                     @auth
-                        <a href="{{ route('bookings.index') }}">{{ auth()->user()->isAdmin() ? 'Все бронирования' : 'Мои бронирования' }}</a>
+                        <a class="{{ request()->routeIs('bookings.*') ? 'active' : '' }}" href="{{ route('bookings.index') }}">{{ auth()->user()->isStaff() ? 'Все бронирования' : 'Мои бронирования' }}</a>
+                        <a class="{{ request()->routeIs('repairs.*') ? 'active' : '' }}" href="{{ route('repairs.index') }}">Неисправности</a>
+                        @if(auth()->user()->isAdmin())
+                            <a class="{{ request()->routeIs('users.*') ? 'active' : '' }}" href="{{ route('users.index') }}">Пользователи</a>
+                        @endif
                     @endauth
                 </nav>
                 @auth
                     <div class="account">
-                        <span>{{ auth()->user()->name }} · {{ auth()->user()->role->label() }}</span>
+                        <span>{{ auth()->user()->name }}<small>{{ auth()->user()->role->label() }}</small></span>
                         <form action="{{ route('logout') }}" method="POST">
                             @csrf
                             <button class="secondary" type="submit">Выйти</button>
                         </form>
                     </div>
                 @else
-                    <a class="button secondary" href="{{ route('login') }}">Войти</a>
+                    <div class="actions"><a class="button secondary" href="{{ route('login') }}">Войти</a><a class="button" href="{{ route('register') }}">Регистрация</a></div>
                 @endauth
             </div>
         </header>
@@ -46,6 +50,11 @@
             @endif
             {{ $slot }}
         </main>
-        <footer>Учебный проект · Саратов (UTC+4)</footer>
+        <footer>Саратов (UTC+4)</footer>
+        @auth
+            @if(!auth()->user()->isStaff())
+                <a class="button danger report-button" href="{{ route('repairs.create') }}">Мой ПК сломался</a>
+            @endif
+        @endauth
     </body>
 </html>

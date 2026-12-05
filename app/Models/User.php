@@ -24,6 +24,11 @@ class User extends Authenticatable
         return $this->role === UserRole::Admin;
     }
 
+    public function isStaff(): bool
+    {
+        return $this->isAdmin() || $this->role === UserRole::Manager;
+    }
+
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

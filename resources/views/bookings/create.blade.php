@@ -3,10 +3,11 @@
     @if ($selectedComputerId > 0 && ! $computers->contains('id', $selectedComputerId))
         <p class="notice">Выбранный компьютер больше не принимает бронирования. Выберите другой.</p>
     @endif
-    @if ($computers->isEmpty())
+    @if ($selectedHallId && !$halls->contains('id', $selectedHallId))<p class="notice">Выбранный зал больше не принимает бронирования.</p>@endif
+    @if ($computers->isEmpty() && $halls->isEmpty())
         <div class="panel">
-            <h2>Нет доступных компьютеров</h2>
-            <p>Сейчас ни один компьютер не принимает бронирования.</p>
+            <h2>Нет доступных компьютеров или залов</h2>
+            <p>Сейчас ни одна услуга не принимает бронирования.</p>
             <a href="{{ route('computers.index') }}">К компьютерам</a>
         </div>
     @else
@@ -14,7 +15,7 @@
             @csrf
             @include('bookings._form')
             <div class="actions">
-                <button type="submit">Подтвердить бронирование</button>
+                <button type="submit">Отправить заявку</button>
                 <a class="button secondary" href="{{ route('bookings.index') }}">Отмена</a>
             </div>
         </form>

@@ -4,6 +4,6 @@
         <p class="muted">Ошибка {{ $code }}</p>
         <h1>{{ $title }}</h1>
         <p>{{ $detail }}</p>
-        <a class="button secondary" href="{{ route('computers.index') }}">К компьютерам</a>
+        <a class="button secondary" href="{{ route('computers.index') }}">В каталог</a>
     </section>
 </x-layout>
