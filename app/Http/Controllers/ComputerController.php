@@ -52,7 +52,7 @@ class ComputerController
     {
         return view('computers.show', [
             'computer' => $computer,
-            'operational' => $availability->operational($computer),
+            'operational' => $availability->isOperational($computer),
         ]);
     }
 
@@ -84,7 +84,7 @@ class ComputerController
     private function ensureComputerCanMove(Computer $computer, mixed $newHallId): void
     {
         $hasBlockingBookings = $computer->bookings()
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', Booking::BLOCKING_STATUSES)
             ->where('ends_at', '>', now())
             ->exists();
 
@@ -121,7 +121,7 @@ class ComputerController
         }
 
         $hasBlockingBookings = Booking::where('hall_id', $hallId)
-            ->whereIn('status', ['pending', 'confirmed'])
+            ->whereIn('status', Booking::BLOCKING_STATUSES)
             ->where('ends_at', '>', now())
             ->exists();
 

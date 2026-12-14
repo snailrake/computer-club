@@ -40,7 +40,7 @@ class Catalog
         if ($type !== 'computer') { $resources = $resources->concat(Hall::all()); }
         $resources = $resources->filter(fn ($r) => !isset($data['vip']) || (int) $r->is_vip === (int) $data['vip']);
         $items = $resources->map(fn ($r) => ['resource' => $r, 'type' => $r instanceof Computer ? 'computer' : 'hall']
-            + $this->availability->metrics($r, $start->utc(), $end->utc()));
+            + $this->availability->calculateAvailability($r, $start->utc(), $end->utc()));
         if (isset($data['state'])) {
             $items = $items->filter(fn ($r) => $r['operational'] === ($data['state'] === 'operational'));
         }

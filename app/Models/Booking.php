@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Booking extends Model
 {
     public const INPUT_DATE_FORMAT = 'Y-m-d\TH:i';
+    public const BLOCKING_STATUSES = ['pending', 'confirmed'];
 
     public const STATUSES = [
         'pending' => 'Ожидает подтверждения',

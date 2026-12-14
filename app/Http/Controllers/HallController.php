@@ -42,7 +42,7 @@ class HallController
     {
         return view('halls.show', [
             'hall' => $hall->load('computers'),
-            'operational' => $availability->operational($hall),
+            'operational' => $availability->isOperational($hall),
         ]);
     }
 

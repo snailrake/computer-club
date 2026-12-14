@@ -130,14 +130,14 @@ class ClubExpansionTest extends TestCase
 
         $availability = app(Availability::class);
         $start = CarbonImmutable::parse('2026-12-03 10:00', 'Europe/Saratov')->utc();
-        $metrics = $availability->metrics($hall, $start, $start->addHours(8));
+        $metrics = $availability->calculateAvailability($hall, $start, $start->addHours(8));
 
         $this->assertTrue($metrics['operational']);
         $this->assertFalse($metrics['available']);
         $this->assertSame(10800, $metrics['free']);
         $this->assertSame($start->addHours(4)->timestamp, $metrics['next']);
 
-        $fullyBooked = $availability->metrics($hall, $start, $start->addHours(4));
+        $fullyBooked = $availability->calculateAvailability($hall, $start, $start->addHours(4));
         $this->assertFalse($fullyBooked['available']);
         $this->assertSame(0, $fullyBooked['free']);
         $this->assertNull($fullyBooked['next']);
@@ -150,12 +150,12 @@ class ClubExpansionTest extends TestCase
         $activeComputer = Computer::create(['name' => 'PC-02', 'hall_id' => $hall->id, 'is_active' => true]);
         $availability = app(Availability::class);
 
-        $this->assertFalse($availability->operational($inactiveComputer));
-        $this->assertTrue($availability->operational($activeComputer));
-        $this->assertFalse($availability->operational($hall));
+        $this->assertFalse($availability->isOperational($inactiveComputer));
+        $this->assertTrue($availability->isOperational($activeComputer));
+        $this->assertFalse($availability->isOperational($hall));
 
         $hall->update(['is_active' => false]);
-        $this->assertFalse($availability->operational($activeComputer->fresh()));
+        $this->assertFalse($availability->isOperational($activeComputer->fresh()));
     }
 
     public function test_hall_and_member_computer_block_each_other(): void
@@ -228,13 +228,13 @@ class ClubExpansionTest extends TestCase
             $this->patchJson(route('repairs.update', $repairs[0]), ['status' => 'resolved'])->assertRedirect();
             $this->assertSame('resolved', $repairs[0]->fresh()->status);
             $this->assertSame('repairing', $repairs[1]->fresh()->status);
-            $this->assertFalse($availability->operational($computer->fresh()));
+            $this->assertFalse($availability->isOperational($computer->fresh()));
 
             $this->patchJson(route('repairs.update', $repairs[1]), ['status' => 'resolved'])->assertRedirect();
             $this->assertSame('resolved', $repairs[1]->fresh()->status);
             $computer->refresh();
             $this->assertSame($isActive, $computer->is_active);
-            $this->assertSame($isActive, $availability->operational($computer));
+            $this->assertSame($isActive, $availability->isOperational($computer));
         }
     }
 
