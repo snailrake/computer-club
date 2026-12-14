@@ -1,4 +1,3 @@
-"""Standalone SQLite checks for the migration (no Laravel dependencies)."""
 import sqlite3
 import unittest
 from pathlib import Path
