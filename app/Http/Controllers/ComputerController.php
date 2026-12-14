@@ -16,65 +16,116 @@ use Illuminate\Validation\ValidationException;
 
 class ComputerController
 {
-    public function index(Request $request, Catalog $catalog) { return $catalog->view($request); }
+    public function index(Request $request, Catalog $catalog)
+    {
+        return $catalog->view($request);
+    }
 
     public function create()
     {
-        return view('computers.create', ['computer' => new Computer(['is_active' => true, 'is_vip' => false, 'hourly_rate' => 150]), 'halls' => Hall::orderBy('name')->get()]);
+        $computer = new Computer([
+            'is_active' => true,
+            'is_vip' => false,
+            'hourly_rate' => 150,
+        ]);
+
+        return view('computers.create', [
+            'computer' => $computer,
+            'halls' => Hall::orderBy('name')->get(),
+        ]);
     }
 
     public function store(ComputerRequest $request)
     {
-        $computer = ClubWrite::run(function () use ($request) {
-            $this->ensureHallCanChange($request->validated('hall_id'));
-            return Computer::create($request->validated());
+        $data = $request->validated();
+
+        $computer = ClubWrite::run(function () use ($data) {
+            $this->ensureHallCompositionCanChange($data['hall_id'] ?? null);
+
+            return Computer::create($data);
         });
+
         return redirect()->route('computers.show', $computer)->with('success', 'Компьютер добавлен.');
     }
 
     public function show(Computer $computer, Availability $availability)
     {
-        return view('computers.show', ['computer' => $computer, 'operational' => $availability->operational($computer)]);
+        return view('computers.show', [
+            'computer' => $computer,
+            'operational' => $availability->operational($computer),
+        ]);
     }
 
     public function edit(Computer $computer)
     {
-        return view('computers.edit', ['computer' => $computer, 'halls' => Hall::orderBy('name')->get()]);
+        return view('computers.edit', [
+            'computer' => $computer,
+            'halls' => Hall::orderBy('name')->get(),
+        ]);
     }
 
     public function update(ComputerRequest $request, Computer $computer)
     {
-        ClubWrite::run(function () use ($request, $computer) {
+        $data = $request->validated();
+
+        ClubWrite::run(function () use ($computer, $data) {
             $computer->refresh();
-            $data = $request->validated();
+
             if (array_key_exists('hall_id', $data) && (int) $data['hall_id'] !== (int) $computer->hall_id) {
-                if ($computer->bookings()->whereIn('status', ['pending', 'confirmed'])->where('ends_at', '>', now())->exists()) {
-                    throw ValidationException::withMessages(['hall_id' => 'Нельзя перемещать компьютер с действующими бронями.']);
-                }
-                $this->ensureHallCanChange($computer->hall_id);
-                $this->ensureHallCanChange($data['hall_id']);
+                $this->ensureComputerCanMove($computer, $data['hall_id']);
             }
+
             $computer->update($data);
         });
+
         return redirect()->route('computers.show', $computer)->with('success', 'Компьютер обновлён.');
+    }
+
+    private function ensureComputerCanMove(Computer $computer, mixed $newHallId): void
+    {
+        $hasBlockingBookings = $computer->bookings()
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where('ends_at', '>', now())
+            ->exists();
+
+        if ($hasBlockingBookings) {
+            throw ValidationException::withMessages(['hall_id' => 'Нельзя перемещать компьютер с действующими бронями.']);
+        }
+
+        $this->ensureHallCompositionCanChange($computer->hall_id);
+        $this->ensureHallCompositionCanChange($newHallId);
     }
 
     public function destroy(Computer $computer)
     {
         ClubWrite::run(function () use ($computer) {
             $computer->refresh();
+
             if ($computer->bookings()->exists() || $computer->repairReports()->exists()) {
-                throw ValidationException::withMessages(['computer' => 'У компьютера есть бронирования или заявки. Вместо удаления отключите приём броней.']);
+                throw ValidationException::withMessages([
+                    'computer' => 'У компьютера есть бронирования или заявки. Вместо удаления отключите приём броней.',
+                ]);
             }
-            $this->ensureHallCanChange($computer->hall_id);
+
+            $this->ensureHallCompositionCanChange($computer->hall_id);
             $computer->delete();
         });
+
         return redirect()->route('computers.index')->with('success', 'Компьютер удалён.');
     }
 
-    private function ensureHallCanChange(mixed $id): void
+    private function ensureHallCompositionCanChange(mixed $hallId): void
     {
-        if ($id && Booking::where('hall_id', $id)->whereIn('status', ['pending', 'confirmed'])->where('ends_at', '>', now())->exists()) {
+        if (!$hallId) {
+            return;
+        }
+
+        $hasBlockingBookings = Booking::where('hall_id', $hallId)
+            ->whereIn('status', ['pending', 'confirmed'])
+            ->where('ends_at', '>', now())
+            ->exists();
+
+        if ($hasBlockingBookings) {
             throw ValidationException::withMessages(['hall_id' => 'Нельзя менять состав зала с действующими бронями.']);
         }
     }

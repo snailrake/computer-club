@@ -12,16 +12,14 @@
             @if ($operational)
                 <a class="button" href="{{ route('bookings.create', ['computer' => $computer->id]) }}">Забронировать компьютер</a>
             @endif
-            @can('update', $computer)
+            @if(auth()->user()?->isAdmin())
                 <a class="button secondary" href="{{ route('computers.edit', $computer) }}">Редактировать</a>
-            @endcan
-            @can('delete', $computer)
                 <form action="{{ route('computers.destroy', $computer) }}" method="POST">
                     @csrf
                     @method('DELETE')
                     <button class="danger" type="submit">Удалить компьютер</button>
                 </form>
-            @endcan
+            @endif
         </div>
     </section>
 </x-layout>

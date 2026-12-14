@@ -1,8 +1,8 @@
 <x-layout title="Каталог услуг">
     <div class="page-heading" id="catalog"><h1>Компьютеры и залы</h1>
-        @can('create', App\Models\Computer::class)
+        @if(auth()->user()?->isAdmin())
             <div class="actions"><a class="button" href="{{ route('computers.create') }}">Добавить компьютер</a><a class="button secondary" href="{{ route('halls.create') }}">Добавить зал</a></div>
-        @endcan
+        @endif
     </div>
     <form method="GET" action="{{ route('computers.index') }}" class="panel filters">
         <div class="filter-grid">

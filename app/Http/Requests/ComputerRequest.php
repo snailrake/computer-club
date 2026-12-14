@@ -4,22 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Models\Computer;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class ComputerRequest extends FormRequest
 {
-    public function authorize(): bool
-    {
-        $computer = $this->route('computer');
-
-        return $computer instanceof Computer
-            ? Gate::allows('update', $computer)
-            : Gate::allows('create', Computer::class);
-    }
-
     public function rules(): array
     {
         return [
