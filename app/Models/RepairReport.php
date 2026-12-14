@@ -11,11 +11,33 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['computer_id', 'description'])]
 class RepairReport extends Model
 {
-    protected $attributes = ['status' => 'new'];
-    public const STATUSES = ['new' => 'Новая', 'seen' => 'Мастер уведомлён', 'repairing' => 'В ремонте', 'resolved' => 'Исправлено'];
-    public const NEXT = ['new' => 'seen', 'seen' => 'repairing', 'repairing' => 'resolved'];
+    public const STATUSES = [
+        'new' => 'Новая',
+        'seen' => 'Мастер уведомлён',
+        'repairing' => 'В ремонте',
+        'resolved' => 'Исправлено',
+    ];
 
-    public function computer(): BelongsTo { return $this->belongsTo(Computer::class); }
-    public function user(): BelongsTo { return $this->belongsTo(User::class); }
-    public function handler(): BelongsTo { return $this->belongsTo(User::class, 'handled_by'); }
+    public const NEXT = [
+        'new' => 'seen',
+        'seen' => 'repairing',
+        'repairing' => 'resolved',
+    ];
+
+    protected $attributes = ['status' => 'new'];
+
+    public function computer(): BelongsTo
+    {
+        return $this->belongsTo(Computer::class);
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function handler(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'handled_by');
+    }
 }

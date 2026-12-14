@@ -12,9 +12,25 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['computer_id', 'hall_id', 'starts_at', 'ends_at'])]
 class Booking extends Model
 {
+    public const INPUT_DATE_FORMAT = 'Y-m-d\TH:i';
+
+    public const STATUSES = [
+        'pending' => 'Ожидает подтверждения',
+        'confirmed' => 'Подтверждена',
+        'rejected' => 'Отклонена',
+    ];
+
     protected $attributes = ['status' => 'pending'];
 
-    public const STATUSES = ['pending' => 'Ожидает подтверждения', 'confirmed' => 'Подтверждена', 'rejected' => 'Отклонена'];
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function computer(): BelongsTo
+    {
+        return $this->belongsTo(Computer::class);
+    }
 
     public function hall(): BelongsTo
     {
@@ -36,8 +52,6 @@ class Booking extends Model
         return self::STATUSES[$this->status] ?? $this->status;
     }
 
-    public const INPUT_DATE_FORMAT = 'Y-m-d\TH:i';
-
     public function startsAtInClubTime(): CarbonImmutable
     {
         return $this->starts_at->setTimezone(config('app.club_timezone'));
@@ -46,16 +60,6 @@ class Booking extends Model
     public function endsAtInClubTime(): CarbonImmutable
     {
         return $this->ends_at->setTimezone(config('app.club_timezone'));
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function computer(): BelongsTo
-    {
-        return $this->belongsTo(Computer::class);
     }
 
     protected function casts(): array

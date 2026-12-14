@@ -19,8 +19,14 @@ class UserController
     public function update(Request $request, User $user)
     {
         abort_if($user->isAdmin(), 403);
-        $data = $request->validate(['role' => ['required', Rule::in(['client', 'manager'])]]);
-        $user->forceFill(['role' => UserRole::from($data['role'])])->save();
+
+        $data = $request->validate([
+            'role' => ['required', Rule::in(['client', 'manager'])],
+        ]);
+
+        $user->role = UserRole::from($data['role']);
+        $user->save();
+
         return back()->with('success', 'Роль пользователя обновлена.');
     }
 }

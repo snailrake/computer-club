@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'description', 'is_active', 'is_vip', 'hourly_rate', 'hall_id'])]
@@ -16,7 +17,7 @@ class Computer extends Model
         return $this->hasMany(Booking::class);
     }
 
-    public function hall(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function hall(): BelongsTo
     {
         return $this->belongsTo(Hall::class);
     }
