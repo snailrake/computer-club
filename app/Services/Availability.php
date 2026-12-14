@@ -23,6 +23,7 @@ class Availability
                 return false;
             }
 
+            // завершение ремонта не отменяет ручное отключение пк
             return $resource->repairReports()->where('status', 'repairing')->doesntExist();
         }
 
@@ -40,6 +41,7 @@ class Availability
         CarbonImmutable $end,
         ?int $excludedBookingId = null
     ): Builder {
+        // новая бронь может начинаться сразу после окончания предыдущей
         $bookings = Booking::query()
             ->whereIn('status', Booking::BLOCKING_STATUSES)
             ->where('starts_at', '<', $end)
@@ -49,6 +51,7 @@ class Availability
             $bookings->whereKeyNot($excludedBookingId);
         }
 
+        // бронь зала занимает все его пк, а бронь одного пк блокирует зал
         return $bookings->where(function (Builder $query) use ($resource) {
             if ($resource instanceof Computer) {
                 $query->where('computer_id', $resource->id);
@@ -88,6 +91,7 @@ class Availability
                 $nextAvailableAt ??= $cursor;
             }
 
+            // не считаем занятое время дважды, если брони пересекаются
             $cursor = max($cursor, $bookingEnd);
         }
 

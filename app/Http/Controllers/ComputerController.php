@@ -64,6 +64,7 @@ class ComputerController
         ClubWrite::run(function () use ($computer, $data) {
             $computer->refresh();
 
+            // без hall_id зал не меняется, null убирает пк из зала
             if (array_key_exists('hall_id', $data) && (int) $data['hall_id'] !== (int) $computer->hall_id) {
                 $this->ensureComputerCanMove($computer, $data['hall_id']);
             }

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 class RepairEligibility
 {
+    // на сообщение о поломке дается 10 минут после аренды
     public const GRACE_MINUTES = 10;
     public const NO_RENTAL = 'У вас нет действующей аренды или аренды, завершившейся не более 10 минут назад.';
 

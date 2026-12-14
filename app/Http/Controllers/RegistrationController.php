@@ -32,6 +32,7 @@ class RegistrationController
             'role' => ['prohibited'],
         ]);
 
+        // у bcrypt ограничение в 72 байта, а не символа
         if (strlen($data['password']) > 72 || str_contains($data['password'], "\0")) {
             throw ValidationException::withMessages([
                 'password' => 'Пароль не должен превышать 72 байта или содержать нулевой байт.',

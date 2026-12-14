@@ -193,6 +193,7 @@ class BookingController
         $booking->starts_at = CarbonImmutable::parse($data['starts_at'], $timezone)->utc();
         $booking->ends_at = CarbonImmutable::parse($data['ends_at'], $timezone)->utc();
 
+        // сбрасываем старые связи, чтобы загрузить новый пк или зал
         $booking->unsetRelation('computer');
         $booking->unsetRelation('hall');
 
