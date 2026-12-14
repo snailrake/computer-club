@@ -62,6 +62,31 @@ class RepairEligibilityTest extends TestCase
         $this->assertDatabaseHas('repair_reports', ['user_id' => $this->client->id, 'computer_id' => $this->pc->id, 'status' => 'new']);
     }
 
+    public function test_client_can_choose_between_multiple_rented_computers(): void
+    {
+        $secondComputer = Computer::create(['name' => 'PC-SECOND']);
+        $otherComputer = Computer::create(['name' => 'PC-OTHER']);
+        $this->rental($this->client, ['computer_id' => $this->pc->id], -20, 40);
+        $this->rental($this->client, ['computer_id' => $secondComputer->id], -10, 50);
+
+        $this->get('/repairs/create')->assertOk()
+            ->assertSee('Выберите ПК')
+            ->assertSee($this->pc->name)
+            ->assertSee($secondComputer->name)
+            ->assertDontSee($otherComputer->name);
+
+        $this->postJson('/repairs', $this->payload($otherComputer))
+            ->assertUnprocessable()->assertJsonValidationErrors('computer_id');
+        $this->assertDatabaseCount('repair_reports', 0);
+
+        $this->post('/repairs', $this->payload($secondComputer))->assertRedirect('/repairs');
+        $this->assertDatabaseHas('repair_reports', [
+            'computer_id' => $secondComputer->id,
+            'user_id' => $this->client->id,
+            'status' => 'new',
+        ]);
+    }
+
     public function test_exact_ten_minute_boundary_and_expired_form_submission(): void
     {
         $this->rental($this->client, ['computer_id' => $this->pc->id], -70, -10);

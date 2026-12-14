@@ -57,6 +57,22 @@ class BookingTimeTest extends TestCase
         $this->get('/bookings/create')->assertSee('min="2026-10-18T13:31"', escape: false);
     }
 
+    public function test_catalog_period_cannot_exceed_31_days(): void
+    {
+        $start = CarbonImmutable::parse('2026-10-19 10:00', 'Europe/Saratov');
+        $end = $start->addDays(31);
+        $period = [
+            'starts_at' => $start->format(Booking::INPUT_DATE_FORMAT),
+            'ends_at' => $end->format(Booking::INPUT_DATE_FORMAT),
+        ];
+
+        $this->get(route('computers.index', $period))->assertOk()->assertSee($this->computer->name);
+
+        $period['ends_at'] = $end->addMinute()->format(Booking::INPUT_DATE_FORMAT);
+        $this->getJson(route('computers.index', $period))->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+        $this->assertDatabaseCount('bookings', 0);
+    }
+
     public function test_owner_can_change_a_past_booking_to_a_future_period(): void
     {
         $booking = new Booking([

@@ -7,7 +7,9 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\Computer;
+use App\Models\Hall;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +24,7 @@ class BookingTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->travelTo(CarbonImmutable::parse('2026-12-02 08:00:00', 'UTC'));
         $this->client = User::factory()->create();
         $this->computer = Computer::query()->create(['name' => 'PC-01', 'is_active' => true]);
         $this->actingAs($this->client);
@@ -65,8 +68,13 @@ class BookingTest extends TestCase
         $booking = Booking::query()->sole();
         $this->patch(route('bookings.update', $booking), $this->period('10:00', '11:00'))->assertRedirect();
         $this->post('/bookings', $this->period('12:00', '13:00'))->assertRedirect();
+        $original = $booking->fresh()->getAttributes();
+
         $this->patchJson(route('bookings.update', $booking), $this->period('12:30', '13:30'))
             ->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+
+        $this->assertDatabaseCount('bookings', 2);
+        $this->assertSame($original, $booking->fresh()->getAttributes());
         $this->assertSame('10:00', $booking->fresh()->startsAtInClubTime()->format('H:i'));
     }
 
@@ -110,6 +118,21 @@ class BookingTest extends TestCase
         $this->assertSame('10:00', $booking->fresh()->startsAtInClubTime()->format('H:i'));
     }
 
+    public function test_manager_can_view_but_cannot_update_or_delete_another_users_booking(): void
+    {
+        $this->post('/bookings', $this->period('10:00', '11:00'))->assertRedirect();
+        $booking = Booking::sole();
+        $manager = User::factory()->create(['role' => UserRole::Manager]);
+
+        $this->actingAs($manager);
+        $this->get(route('bookings.show', $booking))->assertOk()->assertSee($this->client->name);
+        $this->get(route('bookings.edit', $booking))->assertForbidden();
+        $this->patchJson(route('bookings.update', $booking), $this->period('12:00', '13:00'))->assertForbidden();
+        $this->delete(route('bookings.destroy', $booking))->assertForbidden();
+
+        $this->assertSame($booking->getAttributes(), Booking::sole()->getAttributes());
+    }
+
     public function test_admin_can_manage_a_clients_booking_without_changing_its_owner(): void
     {
         $this->post('/bookings', $this->period('10:00', '11:00'))->assertRedirect();
@@ -144,6 +167,55 @@ class BookingTest extends TestCase
         $this->get(route('computers.show', $this->computer))->assertOk()
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', escape: false)
             ->assertDontSee('<script>alert(1)</script>', escape: false);
+    }
+
+    public function test_booking_can_move_between_computer_and_hall(): void
+    {
+        $hall = Hall::create(['name' => 'Arena']);
+        $period = ['starts_at' => '2026-12-03T10:00', 'ends_at' => '2026-12-03T11:00'];
+        $computerBooking = $period + ['resource' => 'computer:'.$this->computer->id];
+        $hallBooking = $period + ['resource' => 'hall:'.$hall->id];
+
+        $this->post('/bookings', $computerBooking)->assertRedirect();
+        $booking = Booking::sole();
+        $url = route('bookings.update', $booking);
+
+        $this->patch($url, $hallBooking)->assertRedirect(route('bookings.show', $booking));
+        $this->assertDatabaseCount('bookings', 1);
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'user_id' => $this->client->id,
+            'status' => 'pending',
+            'computer_id' => null,
+            'hall_id' => $hall->id,
+        ]);
+
+        $this->postJson('/bookings', $hallBooking)->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+        $this->assertDatabaseCount('bookings', 1);
+        $this->post('/bookings', $computerBooking)->assertSessionHasNoErrors()->assertRedirect();
+        $temporaryBooking = Booking::where('computer_id', $this->computer->id)->sole();
+
+        $beforeConflict = $booking->fresh()->getAttributes();
+        $this->patchJson($url, $computerBooking)->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+        $this->assertSame($beforeConflict, $booking->fresh()->getAttributes());
+        $this->assertSame($temporaryBooking->getAttributes(), $temporaryBooking->fresh()->getAttributes());
+
+        $this->delete(route('bookings.destroy', $temporaryBooking))->assertRedirect();
+
+        $this->patch($url, $computerBooking)->assertRedirect(route('bookings.show', $booking));
+        $this->assertDatabaseCount('bookings', 1);
+        $this->assertDatabaseHas('bookings', [
+            'id' => $booking->id,
+            'user_id' => $this->client->id,
+            'status' => 'pending',
+            'computer_id' => $this->computer->id,
+            'hall_id' => null,
+        ]);
+
+        $this->postJson('/bookings', $computerBooking)->assertUnprocessable()->assertJsonValidationErrors('starts_at');
+        $this->assertDatabaseCount('bookings', 1);
+        $this->post('/bookings', $hallBooking)->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertDatabaseCount('bookings', 2);
     }
 
     public function test_booking_can_move_to_a_different_computer_and_deletion_releases_the_period(): void
