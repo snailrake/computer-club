@@ -5,8 +5,6 @@
 /node_modules/
 /.idea/
 /.vscode/
-/.phpunit.cache/
-/.phpunit.result.cache
 /auth.json
 /public/hot
 /public/build/

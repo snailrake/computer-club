@@ -13,7 +13,6 @@
 Проект использует PHP 8.5, Laravel 13, SQLite, Blade и CSS.
 
 Нужны Composer 2 и PHP с расширениями PDO SQLite, mbstring, fileinfo, OpenSSL, DOM и XML.
-Для SQL-тестов нужен Python 3.
 
 Для первого запуска выполните команды из корня новой копии проекта.
 
@@ -33,10 +32,3 @@ php artisan serve
 - Администратор — `admin@club.test`
 - Менеджер — `manager@club.test`
 - Клиенты — `client@club.test` и `second@club.test`
-
-## Тесты
-
-```sh
-composer test
-python tests/sql/test_migration.py
-```
