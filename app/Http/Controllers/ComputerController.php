@@ -9,18 +9,11 @@ use App\Models\Booking;
 use App\Models\Computer;
 use App\Models\Hall;
 use App\Services\Availability;
-use App\Services\Catalog;
 use App\Services\ClubWrite;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class ComputerController
 {
-    public function index(Request $request, Catalog $catalog)
-    {
-        return $catalog->view($request);
-    }
-
     public function create()
     {
         $computer = new Computer([

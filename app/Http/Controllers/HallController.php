@@ -7,18 +7,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\HallRequest;
 use App\Models\Hall;
 use App\Services\Availability;
-use App\Services\Catalog;
 use App\Services\ClubWrite;
-use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
 class HallController
 {
-    public function index(Request $request, Catalog $catalog)
-    {
-        return $catalog->view($request, 'hall');
-    }
-
     public function create()
     {
         $hall = new Hall([

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ComputerController;
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\RegistrationController;
@@ -33,6 +34,7 @@ Route::middleware('auth')->group(function (): void {
         Route::patch('/users/{user}/role', [UserController::class, 'update'])->name('users.update');
     });
 });
-Route::resource('computers', ComputerController::class)->only(['index', 'show']);
-Route::get('/halls', [HallController::class, 'index'])->name('halls.index');
+Route::get('/computers', [CatalogController::class, 'index'])->name('computers.index');
+Route::get('/computers/{computer}', [ComputerController::class, 'show'])->name('computers.show');
+Route::get('/halls', [CatalogController::class, 'index'])->name('halls.index');
 Route::get('/halls/{hall}', [HallController::class, 'show'])->name('halls.show');
